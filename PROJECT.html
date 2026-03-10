@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Exam Revision Planner</title>
+
+<style>
+
+/* Background */
+
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(135deg,#f3c6d3,#e6d1b3);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+/* Pages */
+
+section{
+display:none;
+width:100%;
+}
+
+.active{
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+/* Planner Box */
+
+.container{
+background:#e6e6e6;
+padding:50px;
+border-radius:25px;
+width:700px;
+text-align:center;
+box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+h1{
+font-size:42px;
+margin-bottom:30px;
+}
+
+/* Inputs */
+
+input{
+padding:12px;
+margin:10px;
+border-radius:10px;
+border:1px solid #bbb;
+width:220px;
+font-size:14px;
+}
+
+/* Buttons */
+
+button{
+background:#333;
+color:white;
+border:none;
+padding:12px 20px;
+border-radius:12px;
+cursor:pointer;
+margin:10px;
+font-size:16px;
+}
+
+button:hover{
+opacity:0.85;
+}
+
+/* Table */
+
+table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+}
+
+th{
+background:#ffd6e8;
+padding:10px;
+}
+
+td{
+padding:8px;
+border-bottom:1px solid #ddd;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+
+<section id="home" class="active">
+<div class="container">
+
+<h1>Exam Revision Planner</h1>
+
+<button onclick="showSection('login')">Login</button>
+<button onclick="showSection('signup')">Sign Up</button>
+
+</div>
+</section>
+
+<!-- LOGIN -->
+
+<section id="login">
+<div class="container">
+
+<h1>Login</h1>
+
+<input type="text" placeholder="Username"><br>
+<input type="password" placeholder="Password"><br>
+
+<button onclick="showSection('planner')">Sign In</button>
+<button onclick="showSection('home')">Back</button>
+
+</div>
+</section>
+
+<!-- SIGNUP -->
+
+<section id="signup">
+<div class="container">
+
+<h1>Create Account</h1>
+
+<input type="text" placeholder="Username"><br>
+<input type="email" placeholder="Email"><br>
+<input type="password" placeholder="Password"><br>
+
+<button onclick="showSection('planner')">Sign Up</button>
+<button onclick="showSection('home')">Back</button>
+
+</div>
+</section>
+
+<!-- REVISION PLANNER (AFTER LOGIN) -->
+
+<section id="planner">
+<div class="container">
+
+<h1>Revision Planner</h1>
+
+<input type="text" id="subject" placeholder="Enter Subject Name"><br>
+
+<input type="date" id="examDate"><br>
+
+<input type="number" id="chapters" placeholder="Number of Chapters"><br>
+
+<button onclick="createChapters()">Create Chapters</button>
+
+<br>
+
+<button onclick="generateTimetable()">Generate Timetable</button>
+<button onclick="resetAll()">Reset</button>
+
+<div id="chapterInputs"></div>
+
+<h3 id="daysRemaining"></h3>
+
+<div id="output"></div>
+
+<button onclick="showSection('home')">Logout</button>
+
+</div>
+</section>
+
+<script>
+
+/* Page Navigation */
+
+function showSection(id){
+document.querySelectorAll("section").forEach(sec=>sec.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+/* Create Chapter Inputs */
+
+function createChapters(){
+
+let count=document.getElementById("chapters").value
+let container=document.getElementById("chapterInputs")
+
+container.innerHTML=""
+
+for(let i=1;i<=count;i++){
+
+container.innerHTML+=`
+<input type="text" placeholder="Chapter ${i}" id="chap${i}">
+<select id="level${i}">
+<option value="3">Weak</option>
+<option value="2">Average</option>
+<option value="1">Strong</option>
+</select><br>
+`
+
+}
+
+}
+
+/* Generate Timetable */
+
+function generateTimetable(){
+
+let examDate=new Date(document.getElementById("examDate").value)
+let today=new Date()
+
+let diff=examDate-today
+let days=Math.ceil(diff/(1000*60*60*24))
+
+if(days<=0){
+alert("Enter future exam date")
+return
+}
+
+document.getElementById("daysRemaining").innerHTML="Days Remaining: "+days
+
+let count=document.getElementById("chapters").value
+
+let data=[]
+
+for(let i=1;i<=count;i++){
+
+let name=document.getElementById("chap"+i).value
+let level=parseInt(document.getElementById("level"+i).value)
+
+data.push({name,level})
+
+}
+
+data.sort((a,b)=>b.level-a.level)
+
+let table="<table><tr><th>Day</th><th>Chapter</th></tr>"
+
+let day=1
+
+data.forEach(ch=>{
+
+for(let i=0;i<ch.level;i++){
+
+if(day<=days){
+
+table+=`<tr><td>Day ${day}</td><td>${ch.name}</td></tr>`
+day++
+
+}
+
+}
+
+})
+
+table+="</table>"
+
+document.getElementById("output").innerHTML=table
+
+}
+
+/* Reset */
+
+function resetAll(){
+
+document.getElementById("chapterInputs").innerHTML=""
+document.getElementById("output").innerHTML=""
+document.getElementById("daysRemaining").innerHTML=""
+
+}
+
+</script>
+
+</body>
+</html>
+
